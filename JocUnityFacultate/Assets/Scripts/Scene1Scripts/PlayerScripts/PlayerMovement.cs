@@ -11,6 +11,8 @@ public class PlayerMovement : MonoBehaviour
     private Transform cameraTransform;
     private Rigidbody rb;
 
+    private Animator animator;
+
     void Start()
     {
         //Movementul playerului se face in functie de directi camerei
@@ -18,6 +20,7 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         moveAction = InputSystem.actions.FindAction("Move") ;
+        animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
@@ -63,6 +66,14 @@ public class PlayerMovement : MonoBehaviour
             // Vector3 targetVelocity = moveDirection * moveSpeed;
             // targetVelocity.y = rb.linearVelocity.y; // Păstrăm gravitația actuală pe verticală
             // rb.linearVelocity = targetVelocity;
+        }
+        
+        if(animator!=null)
+        {
+            Vector3 localVelocity = transform.InverseTransformDirection(rb.linearVelocity);
+            Vector3 animDir = Vector3.ClampMagnitude(localVelocity / moveSpeed, 1f);
+            animator.SetFloat("MoveX", animDir.x, 0.1f, Time.deltaTime);
+            animator.SetFloat("MoveZ", animDir.z, 0.1f, Time.deltaTime);
         }
     }
 }
