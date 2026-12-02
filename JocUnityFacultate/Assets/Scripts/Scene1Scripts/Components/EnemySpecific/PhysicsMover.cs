@@ -11,10 +11,12 @@ public class PhysicsMover : Mover
     private NavMeshAgent agent;
     private Rigidbody rb;
 
+    private Animator animator;
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         rb = GetComponent<Rigidbody>();
+        animator = GetComponentInChildren<Animator>();
 
         agent.updatePosition = false;
         agent.updateRotation = false;
@@ -82,5 +84,11 @@ public class PhysicsMover : Mover
         }
 
         agent.nextPosition = rb.position;
+
+        if (animator != null)
+        {
+            bool IsMoving = rb.linearVelocity.magnitude > 0.1f;
+            animator.SetBool("IsMoving", IsMoving);
+        }
     }
 }
