@@ -27,13 +27,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        // Vector3 mousePos = (Vector2)cam.ScreenToWorldPoint(Input.mousePosition);
-        // Debug.Log(mousePos);
-        // float angleRad = Mathf.Atan2(mousePos.y - transform.position.y, mousePos.x - transform.position.x);
-        // float angleDeg = (180 / Mathf.PI) * angleRad - 90; // Offset de 90 de grade
-
-        // transform.rotation = Quaternion.Euler(0f,0f, angleDeg);
-        // Debug.DrawLine(transform.position, mousePos, Color.blue, Time.deltaTime);
+        
     }
 
     void FixedUpdate()

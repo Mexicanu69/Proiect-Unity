@@ -300,6 +300,7 @@ MonoBehaviour:
   healthSlider: {fileID: 554783853}
   facesCamera: 0
   bar: {fileID: 0}
+  hideUntilDamaged: 0
 --- !u!1 &596247782
 GameObject:
   m_ObjectHideFlags: 0
