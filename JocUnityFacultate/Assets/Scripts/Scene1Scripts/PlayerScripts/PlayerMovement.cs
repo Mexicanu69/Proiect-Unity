@@ -10,13 +10,15 @@ public class PlayerMovement : MonoBehaviour
 
     private Transform cameraTransform;
     private Rigidbody rb;
+    private Camera cam;
 
     private Animator animator;
 
     void Start()
     {
-        //Movementul playerului se face in functie de directi camerei
-        cameraTransform = Camera.main.transform;
+        //Movementul playerului se face in functie de directia camerei
+        cam = Camera.main;
+        cameraTransform = cam.transform;
         rb = GetComponent<Rigidbody>();
 
         moveAction = InputSystem.actions.FindAction("Move") ;
@@ -25,7 +27,13 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        // Vector3 mousePos = (Vector2)cam.ScreenToWorldPoint(Input.mousePosition);
+        // Debug.Log(mousePos);
+        // float angleRad = Mathf.Atan2(mousePos.y - transform.position.y, mousePos.x - transform.position.x);
+        // float angleDeg = (180 / Mathf.PI) * angleRad - 90; // Offset de 90 de grade
 
+        // transform.rotation = Quaternion.Euler(0f,0f, angleDeg);
+        // Debug.DrawLine(transform.position, mousePos, Color.blue, Time.deltaTime);
     }
 
     void FixedUpdate()
@@ -58,14 +66,9 @@ public class PlayerMovement : MonoBehaviour
 
             //Quaternion.Slerp face o rotatie continua frumoasa. Nu stiu matematica din spate
             //Quaternion.Slerp(Quaternion from, Quaternion to, float t) , unde t este viteza de rotatie
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
-            transform.rotation = Quaternion.Slerp(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime);
+            //Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+            //transform.rotation = Quaternion.Slerp(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime);
             
-            
-            
-            // Vector3 targetVelocity = moveDirection * moveSpeed;
-            // targetVelocity.y = rb.linearVelocity.y; // Păstrăm gravitația actuală pe verticală
-            // rb.linearVelocity = targetVelocity;
         }
         
         if(animator!=null)

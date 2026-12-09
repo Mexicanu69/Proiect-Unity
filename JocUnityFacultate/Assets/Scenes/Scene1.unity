@@ -1038,6 +1038,7 @@ GameObject:
   - component: {fileID: 1259668515}
   - component: {fileID: 1259668516}
   - component: {fileID: 1259668517}
+  - component: {fileID: 1259668518}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1238,6 +1239,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mana
   maxMana: 100
   currentMana: 0
+--- !u!114 &1259668518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259668502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9116330d2d80db94fb52f79ef65a7aee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAimAtMouse
+  rotationSpeed: 20
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!1 &1275183326
 GameObject:
   m_ObjectHideFlags: 0
@@ -2031,6 +2048,10 @@ PrefabInstance:
     - target: {fileID: 2106585151094639786, guid: 31bdf8eb5c2f2a545956e0763ca4c455, type: 3}
       propertyPath: m_Name
       value: DefaultMalePBR
+      objectReference: {fileID: 0}
+    - target: {fileID: 2106585151094639786, guid: 31bdf8eb5c2f2a545956e0763ca4c455, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2106585151094673546, guid: 31bdf8eb5c2f2a545956e0763ca4c455, type: 3}
       propertyPath: m_LocalPosition.x
