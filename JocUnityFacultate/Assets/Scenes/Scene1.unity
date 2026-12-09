@@ -298,6 +298,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarUI
   health: {fileID: 1259668514}
   healthSlider: {fileID: 554783853}
+  facesCamera: 0
+  bar: {fileID: 0}
 --- !u!1 &596247782
 GameObject:
   m_ObjectHideFlags: 0
