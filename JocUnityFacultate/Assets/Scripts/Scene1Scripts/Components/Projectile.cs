@@ -9,23 +9,34 @@ public class Projectile : MonoBehaviour
     float timer;
     Rigidbody rb;
 
+    bool released;
+
     private void Awake() => rb = GetComponent<Rigidbody>();
 
     public void InitProjectile(ProjectileData d, IObjectPool<Projectile> p, Vector3 pos, Vector3 dir)
     {
         projectileData = d;
         projectilePool = p;
+        released = false;
         transform.SetPositionAndRotation(pos, Quaternion.LookRotation(dir));
         rb.linearVelocity = dir * projectileData.speed;
     }
 
     private void Update()
     {
+        if (released || projectileData == null) return;
+
         timer += Time.deltaTime;
         if (timer >= projectileData.lifetime)
         {
-            projectilePool.Release(this);
+            ReturnToPool();
         }
+    }
+    void ReturnToPool()
+    {
+        if (released) return;                
+        released = true;
+        projectilePool.Release(this);
     }
 
     private void OnEnable()
@@ -35,9 +46,11 @@ public class Projectile : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(other.TryGetComponent<IDamageable>(out var damageable))
+        if (released || projectileData == null) return;
+
+        if (other.TryGetComponent<IDamageable>(out var damageable))
             damageable.TakeDamage(projectileData.damage);
 
-        projectilePool.Release(this);
+        ReturnToPool();
     }
 }

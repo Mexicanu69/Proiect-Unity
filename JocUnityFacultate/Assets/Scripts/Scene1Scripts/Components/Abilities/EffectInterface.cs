@@ -3,6 +3,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 /*
  * pentru logica de baza am urmarit tutorialul: https://www.youtube.com/watch?v=L0cXb-ettK4
@@ -102,6 +104,7 @@ public class ManaOverTime : Effect<IManaUser>
 
     protected override void ApplyTo(GameObject caster, IManaUser target, GameObject obj)
     {
+        //basically vedem daca scriptul pt target nu exista sau daca nu este activ
         MonoBehaviour mb = target as MonoBehaviour;
         if (mb == null || !mb.isActiveAndEnabled)
         {
@@ -109,7 +112,7 @@ public class ManaOverTime : Effect<IManaUser>
             return;
         }
         
-        //daca in timpul routinei se apasa iarasi  abilitatea o restartam
+        //daca in timpul routinei se apasa iarasi abilitatea o restartam
         if (host != null && routine != null)
         {
             host.StopCoroutine(routine);
@@ -153,6 +156,103 @@ public class ManaOverTime : Effect<IManaUser>
 }
 
 [Serializable]
+public class DamageOverTime : Effect<IDamageable>
+{
+    public float damagePerTick = 03f;
+    public float tickInterval = 0.5f;
+    public float duration = 3f;
+
+    //tinem minte cine a pornit o rutina, pe ce obiect
+   [NonSerialized] Dictionary<GameObject, (MonoBehaviour host, Coroutine routine)> active;
+
+    protected override void ApplyTo(GameObject caster, IDamageable target, GameObject obj)
+    {
+        if (active == null)
+        {
+            active = new Dictionary<GameObject, (MonoBehaviour, Coroutine)>();
+        }
+
+        MonoBehaviour host = target as MonoBehaviour;
+        if (host == null || !host.isActiveAndEnabled)
+        {
+            Complete(obj);
+            return;
+        }
+
+        //daca refacem pe aceeasi tinta oprim efectul initial si il reaplicam (reset)
+        if (active.TryGetValue(obj, out var existing) && existing.routine != null)
+            existing.host.StopCoroutine(existing.routine);
+
+        active[obj] = (host, host.StartCoroutine(Tick(target, obj)));
+    }
+
+    IEnumerator Tick(IDamageable target, GameObject obj)
+    {
+        float elapsed = 0f;
+        var wait = new WaitForSeconds(tickInterval);
+
+        while(elapsed < duration)
+        {
+            target.TakeDamage(damagePerTick);
+            yield return wait;
+            elapsed += tickInterval;
+        }
+
+        active.Remove(obj);
+        Complete(obj);
+    }
+
+    public override void Cancel()
+    {
+        if (active == null) return;
+        foreach (var (host, routine) in active.Values)
+            if (host != null && routine != null) host.StopCoroutine(routine);
+        active.Clear();
+    }
+}
+
+[Serializable]
+public class LifeSteal: Effect<IDamageable>
+{
+    public int damageAmount = 20;
+    [Range(0f, 1f)] public float healPercent = 0.5f;
+
+    protected override void ApplyTo(GameObject caster, IDamageable target, GameObject targetObject)
+    {
+        target.TakeDamage(damageAmount);
+
+        if (caster.TryGetComponent(out IDamageable casterHealth))
+            casterHealth.GainHealth(damageAmount * healPercent);
+
+        Complete(targetObject);
+    }
+}
+
+[Serializable]
+public class KnockbackEffect : Effect<Rigidbody>
+{
+    public float force = 8f;
+    public float upward = 0.5f;
+
+    protected override void ApplyTo(GameObject caster, Rigidbody rb, GameObject obj)
+    {
+        Vector3 dir = obj.transform.position - caster.transform.position;
+        dir.y = 0f;
+        if(dir.sqrMagnitude > 0.001f)
+        {
+            dir = dir.normalized;
+        }
+        else
+        {
+            dir = caster.transform.forward;
+        }
+
+        rb.AddForce((dir + Vector3.up * upward) * force, ForceMode.Impulse);
+        Complete(obj);
+    }
+}
+
+[Serializable]
 public class SelfTargeting : ITargeting
 {
     public void GetTargets(GameObject caster, List<GameObject> targets)
@@ -179,6 +279,47 @@ public class AreaTargeting: ITargeting
                 targets.Add(enemy.gameObject);
                 if (maxTargets > 0 && targets.Count >= maxTargets) break;
             }
+        }
+    }
+
+    [Serializable]
+   public class MouseAreaTargeting : ITargeting
+    {
+
+        public float radius = 5f;
+
+        public void GetTargets( GameObject caster, List <GameObject> targets)
+        {
+            
+            Vector3 center = GetMouseWorldPosition(caster.transform);
+            float radiusSqr = radius * radius;
+
+            foreach(var enemy in EnemyEntity.Active)
+            {
+                if((enemy.transform.position - center).sqrMagnitude < radiusSqr)
+                {
+                    targets.Add (enemy.gameObject);
+                }
+            }
+        }
+
+        Vector3 GetMouseWorldPosition(Transform origin)
+        {
+            //luam pozitia de pe ecran al mouseului
+            Vector2 mouseScreen = Mouse.current.position.ReadValue();
+
+            //tragem ray de la camera spre punct
+            Ray ray = Camera.main.ScreenPointToRay(mouseScreen);
+
+            Plane plane = new Plane(Vector3.up, origin.position);
+
+            //daca avem raza de la camera la plan atunci calculam exact punctul in 3D world
+            if (plane.Raycast(ray, out float distance))
+            {
+                return ray.GetPoint(distance);
+            }
+
+            return origin.position + origin.forward;
         }
     }
 }

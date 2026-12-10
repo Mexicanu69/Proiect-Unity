@@ -15,6 +15,17 @@ MonoBehaviour:
   label: KnifeOfFortitude
   effects:
   - rid: 5466898832751067412
+  description: 'MELEE ATACK ABILITY
+
+    Knife of Fortitude has been the blade aiding
+    generations of cyclops  in the Battle of Freedom. Crafted from pure vulcan ashes
+    from the Caveran region.
+
+
+    [Inflicts 10 damage to 3 enemies in range.]
+
+    [Costs
+    10 mana.]'
   cooldown: 1
   manaCost: 10
   targeting:
