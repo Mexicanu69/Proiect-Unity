@@ -5,7 +5,8 @@ public class Health : MonoBehaviour, IDamageable
 {
     [SerializeField, Min(1)] private float maxHealth = 100f;
     [SerializeField, ReadOnly] private float currentHealth;
-    [SerializeField, ReadOnly] private bool isDead;
+    [SerializeField] private bool isDead;
+    [SerializeField] private bool isInvincile;
     //listener pentru damage
     public event Action<float, float> OnHealthChange;
     public event Action<float> OnDamaged;
@@ -42,9 +43,13 @@ public class Health : MonoBehaviour, IDamageable
         if (isDead || amt <= 0)
             return;
 
-        currentHealth -= amt;
-        OnHealthChange?.Invoke(currentHealth, maxHealth);
-        OnDamaged?.Invoke(amt);
+        if (!isInvincile)
+        {
+            currentHealth -= amt;
+
+            OnHealthChange?.Invoke(currentHealth, maxHealth);
+            OnDamaged?.Invoke(amt);
+        }
 
         if (currentHealth <= 0)
         {

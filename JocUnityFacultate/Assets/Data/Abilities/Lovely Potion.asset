@@ -16,6 +16,19 @@ MonoBehaviour:
   effects:
   - rid: 5466898832751067402
   - rid: 5466898832751067413
+  description: 'Witches'' cauldrons used to brew Lovely Potions for the eager wonded
+    in battle.
+
+
+    Restores 30% mana over a period of 5 seconds.
+
+    Restores
+    40 health points.
+
+
+    [Costs 0 mana]
+
+    [10 seconds cooldown]'
   cooldown: 10
   manaCost: 0
   targeting:

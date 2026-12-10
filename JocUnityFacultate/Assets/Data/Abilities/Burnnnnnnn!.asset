@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c1852123c967b8448df960e79e7fc11, type: 3}
+  m_Name: Burnnnnnnn!
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityData
+  label: Burnnnnnnn!
+  effects:
+  - rid: 895941685843066954
+  description: 'Eat these flames!
+
+
+    [Fire inflicted damage over time]'
+  cooldown: 10
+  manaCost: 20
+  targeting:
+    rid: 895941685843066956
+  references:
+    version: 2
+    RefIds:
+    - rid: 895941685843066954
+      type: {class: DamageOverTime, ns: , asm: Assembly-CSharp}
+      data:
+        damagePerTick: 3
+        tickInterval: 0.5
+        duration: 3
+    - rid: 895941685843066956
+      type: {class: AreaTargeting, ns: , asm: Assembly-CSharp}
+      data:
+        range: 10
+        maxTargets: 3
