@@ -23,6 +23,8 @@ public abstract class EnemyBrain : MonoBehaviour
 
     private bool isMoving;
 
+    public Transform Target => target;
+
     protected virtual void Awake()
     {
         mover = GetComponent<Mover>();
@@ -58,7 +60,7 @@ public abstract class EnemyBrain : MonoBehaviour
         attackRange = range;
     }
 
-    protected bool IsTargetInRange()
+    protected float DistanceToTarget()
     {
         Vector3 point = targetCollider != null
         ? targetCollider.ClosestPoint(transform.position)
@@ -66,7 +68,24 @@ public abstract class EnemyBrain : MonoBehaviour
 
         Vector3 offset = point - transform.position;
         offset.y = 0f;
-        return offset.sqrMagnitude <= attackRange * attackRange;
+        return offset.magnitude;
+    }
+
+    protected bool IsTargetInRange()
+    {
+        return DistanceToTarget() <= attackRange;
+    }
+
+    protected virtual bool ShouldMove(bool inRange)
+    {
+        return !inRange;
+    }
+
+    protected virtual bool CanAttackWhileMoving => false;
+
+    protected void RequestRepath()
+    {
+        repathTimer = 0f;
     }
 
     // la un moment dat, unde ne ducem?
@@ -88,39 +107,40 @@ public abstract class EnemyBrain : MonoBehaviour
 
     protected void Update()
     {
-        if (target == null || mover == null) 
+        if (target == null || mover == null)
             return;
 
-        if (IsTargetInRange())
+        bool inRange = IsTargetInRange();
+        bool moving = ShouldMove(inRange);
+
+        if (moving)
+        {
+            isMoving = true;
+            repathTimer -= Time.deltaTime;
+
+            if (repathTimer <= 0f)
+            {
+                // am asteptat suficient, fa repath
+                repathTimer = repathInterval;
+                // si poti sa mergi la el
+                mover.MoveTo(GetDestination());
+            }
+        }
+        else
         {
             if (isMoving)
             {
                 mover.Stop();
                 isMoving = false;
             }
-            // primesti un repath imediat 
+            // primesti un repath imediat
             // de ex pentru Kiter il ajuta
             repathTimer = 0f;
 
-            // autoattack
-
             FaceTarget();
-
-            if (autoAttack != null)
-                autoAttack.TryAttack(targetHealth);
-
-            return;
         }
 
-        isMoving = true;
-        repathTimer -= Time.deltaTime;
-
-        if (repathTimer <= 0f)
-        {
-            // am asteptat suficient, fa repath
-            repathTimer = repathInterval;
-            // si poti sa mergi la el
-            mover.MoveTo(GetDestination());
-        }
+        if (inRange && (!moving || CanAttackWhileMoving) && autoAttack != null)
+            autoAttack.TryAttack(targetHealth);
     }
 }

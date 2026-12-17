@@ -74,7 +74,7 @@ public class DamageEffect : Effect<IDamageable>
     public int damageAmount = 10;
     protected override void ApplyTo(GameObject caster, IDamageable target, GameObject obj)
     {
-        target.TakeDamage(damageAmount);
+        target.TakeDamage(damageAmount * EnemyCreation.DamageMultiplierOf(caster));
         Complete(obj);
     }
 }
@@ -183,17 +183,17 @@ public class DamageOverTime : Effect<IDamageable>
         if (active.TryGetValue(obj, out var existing) && existing.routine != null)
             existing.host.StopCoroutine(existing.routine);
 
-        active[obj] = (host, host.StartCoroutine(Tick(target, obj)));
+        active[obj] = (host, host.StartCoroutine(Tick(target, obj, damagePerTick * EnemyCreation.DamageMultiplierOf(caster))));
     }
 
-    IEnumerator Tick(IDamageable target, GameObject obj)
+    IEnumerator Tick(IDamageable target, GameObject obj, float tickDamage)
     {
         float elapsed = 0f;
         var wait = new WaitForSeconds(tickInterval);
 
         while(elapsed < duration)
         {
-            target.TakeDamage(damagePerTick);
+            target.TakeDamage(tickDamage);
             yield return wait;
             elapsed += tickInterval;
         }
@@ -219,10 +219,11 @@ public class LifeSteal: Effect<IDamageable>
 
     protected override void ApplyTo(GameObject caster, IDamageable target, GameObject targetObject)
     {
-        target.TakeDamage(damageAmount);
+        float damage = damageAmount * EnemyCreation.DamageMultiplierOf(caster);
+        target.TakeDamage(damage);
 
         if (caster.TryGetComponent(out IDamageable casterHealth))
-            casterHealth.GainHealth(damageAmount * healPercent);
+            casterHealth.GainHealth(damage * healPercent);
 
         Complete(targetObject);
     }

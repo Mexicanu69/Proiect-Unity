@@ -119,6 +119,80 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &354230452
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 354230455}
+  - component: {fileID: 354230454}
+  - component: {fileID: 354230453}
+  m_Layer: 0
+  m_Name: World
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &354230453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354230452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e6d90ab27c7d7f45a41a2b33c3c9436, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalNavMeshBuilder
+  target: {fileID: 1259668507}
+  streamer: {fileID: 354230454}
+  buildSize: {x: 120, y: 40, z: 120}
+  rebuildDistance: 10
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 2112
+  agentTypeNames:
+  - Enemy
+  - Boss
+--- !u!114 &354230454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354230452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f91f0576e4a51545bd1ae9d2f50a5c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChunkStreamer
+  target: {fileID: 1259668507}
+  chunkSet: {fileID: 11400000, guid: f7301a993b47b3746928e1d03561d5b9, type: 2}
+  viewRadius: 2
+  randomSeedEachRun: 1
+  seed: 0
+  groundLayerName: Ground
+  groundThickness: 1
+--- !u!4 &354230455
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354230452}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &453186035
 GameObject:
   m_ObjectHideFlags: 0
@@ -1116,7 +1190,7 @@ GameObject:
   - component: {fileID: 1259668518}
   - component: {fileID: 1259668519}
   - component: {fileID: 1259668520}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -1276,7 +1350,7 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   isDead: 0
-  isInvincile: 1
+  isInvincile: 0
 --- !u!114 &1259668516
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1455,7 +1529,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!64 &1463407547
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1781,7 +1855,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1724021315
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1992,7 +2066,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1844586669
 Transform:
   m_ObjectHideFlags: 0
@@ -2256,15 +2330,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDirector
   target: {fileID: 1259668507}
   enemyList:
+  - {fileID: 11400000, guid: 9ea12b298818a82459769dea001b936f, type: 2}
+  - {fileID: 11400000, guid: c08c597ab780b694a9d6b662b1733509, type: 2}
   - {fileID: 11400000, guid: 795668b838127504b9931409afd988c6, type: 2}
   startingPoints: 20
   pointsPerSecond: 2
   difficultyPerMinute: 0.5
+  healthScaling: 1
+  damageScaling: 1
   spawnInterval: 3
   maxSpawnsPerWave: 8
   maxAliveEnemies: 150
   minSpawnDistance: 18
   maxSpawnDistance: 25
+  spawnAheadChance: 0.6
+  spawnAheadSpread: 60
+  leashDistance: 45
+  leashCheckInterval: 0.5
   poolDefaultCapacity: 20
   poolMaxSize: 200
   showSpawnRings: 1
@@ -2394,3 +2476,4 @@ SceneRoots:
   - {fileID: 2094583306}
   - {fileID: 1275183329}
   - {fileID: 536836008}
+  - {fileID: 354230455}

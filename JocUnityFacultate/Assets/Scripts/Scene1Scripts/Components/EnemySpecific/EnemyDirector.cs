@@ -19,12 +19,22 @@ public class EnemyDirector : MonoBehaviour
     [SerializeField, Min(0)] private float pointsPerSecond = 2f;
     [SerializeField, Min(0)] private float difficultyPerMinute = 0.5f;
 
+    [Header("Scaling")]
+    [SerializeField, Min(0)] private float healthScaling = 1f;
+    [SerializeField, Min(0)] private float damageScaling = 1f;
+
     [Header("Spawning")]
     [SerializeField, Min(0.1f)] private float spawnInterval = 3f;
     [SerializeField, Min(1)] private int maxSpawnsPerWave = 8;
     [SerializeField, Min(1)] private int maxAliveEnemies = 150;
     [SerializeField, Min(0)] private float minSpawnDistance = 18f;
     [SerializeField, Min(0)] private float maxSpawnDistance = 25f;
+    [SerializeField, Range(0f, 1f)] private float spawnAheadChance = 0.6f;
+    [SerializeField, Range(0f, 180f)] private float spawnAheadSpread = 60f;
+
+    [Header("Leash")]
+    [SerializeField, Min(0)] private float leashDistance = 45f;
+    [SerializeField, Min(0.05f)] private float leashCheckInterval = 0.5f;
 
     [Header("Pooling")]
     [Tooltip("Cati inamici de fiecare tip incap in pool de la inceput")]
@@ -48,6 +58,9 @@ public class EnemyDirector : MonoBehaviour
 
     private float elapsedTime;
     private float spawnTimer;
+    private float leashTimer;
+    private Rigidbody targetBody;
+    private readonly Dictionary<EnemyData, int> agentTypes = new Dictionary<EnemyData, int>();
 
     // fiecare enemy type are un pool
     private readonly Dictionary<EnemyData, ObjectPool<EnemyEntity>> pools =
@@ -70,6 +83,13 @@ public class EnemyDirector : MonoBehaviour
         elapsedTime += Time.deltaTime;
         difficulty = 1f + difficultyPerMinute * (elapsedTime / 60f);
         points += pointsPerSecond * difficulty * Time.deltaTime;
+
+        leashTimer -= Time.deltaTime;
+        if (leashTimer <= 0f)
+        {
+            leashTimer = leashCheckInterval;
+            LeashEnemies();
+        }
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f) 
@@ -134,7 +154,7 @@ public class EnemyDirector : MonoBehaviour
 
     private bool TrySpawn(EnemyData data)
     {
-        if (!TryGetSpawnPosition(out Vector3 position)) 
+        if (!TryGetSpawnPosition(AgentTypeOf(data), spawnAheadChance, out Vector3 position))
             return false;
 
         pendingSpawnPosition = position;
@@ -145,10 +165,15 @@ public class EnemyDirector : MonoBehaviour
             return false;
 
         enemy.Creation.PlaceAt(position);
-        enemy.Creation.Setup(data, target);
+        enemy.Creation.Setup(data, target, ScaleStat(healthScaling), ScaleStat(damageScaling));
 
         aliveEnemies++;
         return true;
+    }
+
+    private float ScaleStat(float scaling)
+    {
+        return 1f + (difficulty - 1f) * scaling;
     }
 
     private ObjectPool<EnemyEntity> GetPool(EnemyData data)
@@ -198,19 +223,75 @@ public class EnemyDirector : MonoBehaviour
         return total;
     }
 
-    private bool TryGetSpawnPosition(out Vector3 position)
+    private void LeashEnemies()
     {
+        float maxDistanceSqr = leashDistance * leashDistance;
         Vector3 center = target.position;
-        if (NavMesh.SamplePosition(center, out NavMeshHit ground, 10f, NavMesh.AllAreas))
+
+        foreach (EnemyEntity enemy in EnemyEntity.Active)
+        {
+            if (enemy.Creation == null || enemy.Health.IsDead)
+                continue;
+
+            Vector3 offset = enemy.transform.position - center;
+            offset.y = 0f;
+
+            if (offset.sqrMagnitude <= maxDistanceSqr)
+                continue;
+
+            int agentType = enemy.TryGetComponent(out NavMeshAgent agent) ? agent.agentTypeID : 0;
+
+            if (TryGetSpawnPosition(agentType, 1f, out Vector3 position))
+                enemy.Creation.PlaceAt(position);
+        }
+    }
+
+    private int AgentTypeOf(EnemyData data)
+    {
+        if (agentTypes.TryGetValue(data, out int agentType))
+            return agentType;
+
+        agentType = data.prefab != null && data.prefab.TryGetComponent(out NavMeshAgent agent) ? agent.agentTypeID : 0;
+        agentTypes.Add(data, agentType);
+        return agentType;
+    }
+
+    private Vector3 TargetHeading()
+    {
+        if (targetBody == null)
+            targetBody = target.GetComponent<Rigidbody>();
+
+        if (targetBody == null)
+            return Vector3.zero;
+
+        Vector3 velocity = targetBody.linearVelocity;
+        velocity.y = 0f;
+        return velocity;
+    }
+
+    private bool TryGetSpawnPosition(int agentTypeID, float aheadChance, out Vector3 position)
+    {
+        NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agentTypeID, areaMask = NavMesh.AllAreas };
+
+        Vector3 center = target.position;
+        if (NavMesh.SamplePosition(center, out NavMeshHit ground, 10f, filter))
             center = ground.position;
+
+        Vector3 heading = TargetHeading();
+        float headingAngle = Mathf.Atan2(heading.z, heading.x);
+        bool canAimAhead = heading.sqrMagnitude > 1f;
 
         for (int attempt = 0; attempt < 10; attempt++)
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
+
+            if (canAimAhead && Random.value < aheadChance)
+                angle = headingAngle + Random.Range(-spawnAheadSpread, spawnAheadSpread) * Mathf.Deg2Rad;
+
             float distance = Random.Range(minSpawnDistance, maxSpawnDistance);
             Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
 
-            if (NavMesh.SamplePosition(center + offset, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(center + offset, out NavMeshHit hit, 3f, filter))
             {
                 position = hit.position;
                 return true;
@@ -225,6 +306,9 @@ public class EnemyDirector : MonoBehaviour
     {
         if (maxSpawnDistance < minSpawnDistance)
             maxSpawnDistance = minSpawnDistance;
+
+        if (leashDistance < maxSpawnDistance + 5f)
+            leashDistance = maxSpawnDistance + 5f;
     }
 
 #if UNITY_EDITOR

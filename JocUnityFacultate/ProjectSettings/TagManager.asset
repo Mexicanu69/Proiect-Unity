@@ -13,11 +13,11 @@ TagManager:
   - Water
   - UI
   - obstacleLayer
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - Enemy
+  - PlayerProjectile
+  - EnemyProjectile
+  - Ground
   - 
   - 
   - 

@@ -10,13 +10,15 @@ public class Projectile : MonoBehaviour
     Rigidbody rb;
 
     bool released;
+    float damage;
 
     private void Awake() => rb = GetComponent<Rigidbody>();
 
-    public void InitProjectile(ProjectileData d, IObjectPool<Projectile> p, Vector3 pos, Vector3 dir)
+    public void InitProjectile(ProjectileData d, IObjectPool<Projectile> p, Vector3 pos, Vector3 dir, float? damageOverride = null)
     {
         projectileData = d;
         projectilePool = p;
+        damage = damageOverride ?? d.damage;
         released = false;
         transform.SetPositionAndRotation(pos, Quaternion.LookRotation(dir));
         rb.linearVelocity = dir * projectileData.speed;
@@ -49,7 +51,7 @@ public class Projectile : MonoBehaviour
         if (released || projectileData == null) return;
 
         if (other.TryGetComponent<IDamageable>(out var damageable))
-            damageable.TakeDamage(projectileData.damage);
+            damageable.TakeDamage(damage);
 
         ReturnToPool();
     }

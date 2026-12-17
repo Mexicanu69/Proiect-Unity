@@ -6,7 +6,19 @@ public class ProjectileSpawner : MonoBehaviour
 {
     readonly Dictionary<ProjectileData, IObjectPool<Projectile>> _projectilePools = new();
 
-    public void ShootProjectile(ProjectileData data, Vector3 pos, Vector3 dir) { 
+    static ProjectileSpawner current;
+
+    public static ProjectileSpawner Current
+    {
+        get
+        {
+            if (current == null)
+                current = FindAnyObjectByType<ProjectileSpawner>();
+            return current;
+        }
+    }
+
+    public void ShootProjectile(ProjectileData data, Vector3 pos, Vector3 dir, float? damageOverride = null) {
         if( !_projectilePools.TryGetValue(data, out var pool))
         {
             pool = new ObjectPool<Projectile>(
@@ -20,6 +32,6 @@ public class ProjectileSpawner : MonoBehaviour
             _projectilePools[data] = pool;
         }
 
-        pool.Get().InitProjectile(data, pool, pos, dir);
+        pool.Get().InitProjectile(data, pool, pos, dir, damageOverride);
     }
 }

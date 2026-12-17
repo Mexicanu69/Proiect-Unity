@@ -9,6 +9,12 @@ public class EnemyCreation : MonoBehaviour
     [SerializeField] private Transform presetTarget;
 
     public EnemyData Data { get; private set; }
+    public float DamageMultiplier { get; private set; } = 1f;
+
+    public static float DamageMultiplierOf(GameObject source)
+    {
+        return source != null && source.TryGetComponent(out EnemyCreation creation) ? creation.DamageMultiplier : 1f;
+    }
 
     private Health health;
     private Mover mover;
@@ -40,7 +46,7 @@ public class EnemyCreation : MonoBehaviour
             transform.position = position;
     }
 
-    public void Setup(EnemyData data, Transform target)
+    public void Setup(EnemyData data, Transform target, float healthMultiplier = 1f, float damageMultiplier = 1f)
     {
         if (data == null)
         {
@@ -49,7 +55,8 @@ public class EnemyCreation : MonoBehaviour
         }
 
         Data = data;
-        health.SetMaxHealth(data.maxHealth);
+        DamageMultiplier = damageMultiplier;
+        health.SetMaxHealth(data.maxHealth * healthMultiplier);
 
         if (mover != null)
             mover.SetSpeed(data.moveSpeed);
@@ -61,7 +68,7 @@ public class EnemyCreation : MonoBehaviour
         }
 
         if (autoAttack != null)
-            autoAttack.Setup(data.attackDamage, data.attackCooldown);
+            autoAttack.Setup(data.attackDamage * damageMultiplier, data.attackCooldown);
 
         isSetUp = true;
     }

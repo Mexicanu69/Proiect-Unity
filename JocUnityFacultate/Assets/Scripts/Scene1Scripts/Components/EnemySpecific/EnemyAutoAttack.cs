@@ -10,6 +10,8 @@ public class EnemyAutoAttack : MonoBehaviour
 
     public bool IsReady => isActiveAndEnabled && Time.time >= readyTime;
 
+    protected float Damage => damage;
+
     void OnEnable()
     {
         // daca era in pool si era pe cooldown vine pregatit de atac
@@ -27,11 +29,18 @@ public class EnemyAutoAttack : MonoBehaviour
         if (!IsReady || targetHealth == null || targetHealth.IsDead)
             return false;
 
-        targetHealth.TakeDamage(damage);
+        if (!PerformAttack(targetHealth))
+            return false;
 
         readyTime = Time.time + cooldown;
 
         // atacul a mers
+        return true;
+    }
+
+    protected virtual bool PerformAttack(Health targetHealth)
+    {
+        targetHealth.TakeDamage(damage);
         return true;
     }
 }

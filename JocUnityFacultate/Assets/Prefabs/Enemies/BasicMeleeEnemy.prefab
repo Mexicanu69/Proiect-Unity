@@ -21,7 +21,7 @@ GameObject:
   - component: {fileID: -7982968304175023495}
   - component: {fileID: -3939833627258728662}
   - component: {fileID: -4563869575340286761}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: BasicMeleeEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -140,6 +140,7 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   isDead: 0
+  isInvincile: 0
 --- !u!114 &3608397436949891027
 MonoBehaviour:
   m_ObjectHideFlags: 0
